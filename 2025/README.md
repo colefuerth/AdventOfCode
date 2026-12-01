@@ -5,13 +5,13 @@ I am doing this year with python and nix!
 ## Running the problem for a day
 
 ```bash
-nix run .#day01.python
+nix run .#2025.day01.python
 ```
 
 ## Testing a problem for a day
 
 ```bash
-nix run .#day01.python-test
+nix run .#2025.day01.python-test
 ```
 
 ## Making a new day
@@ -19,5 +19,5 @@ nix run .#day01.python-test
 Finds the next enumeration of folders in the format `day\d\d`, and creates it from the `template` folder.
 
 ```bash
-nix run .#new-day
+nix run .#2025.new-day
 ```
