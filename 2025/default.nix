@@ -34,6 +34,7 @@ lib.genAttrs days (day: {
   inherit pythonWithPackages;
 
   new-day = pkgs.writeShellScriptBin "new-day" ''
+    set -eu # a failed mkdir must not let cp overwrite an existing day
     cd "$(git rev-parse --show-toplevel)/${year}"
     day=$(printf "day%02d" $(( $(find . -maxdepth 1 -name 'day*' | wc -l) + 1 )))
     mkdir "$day"

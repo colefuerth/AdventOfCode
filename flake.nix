@@ -25,7 +25,10 @@
         prefix:
         lib.concatMapAttrs (
           name: value:
-          if lib.isDerivation value then { "${prefix}${name}" = value; } else flatten "${prefix}${name}-" value
+          if lib.isDerivation value then
+            { "${prefix}${name}" = value; }
+          else
+            flatten "${prefix}${name}-" value
         );
     in
     {
