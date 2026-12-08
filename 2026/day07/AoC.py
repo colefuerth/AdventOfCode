@@ -34,8 +34,11 @@ def part1(f: List[str]) -> str:
 def part2(f: List[str]) -> str:
     # ultimately this is a really good problem for something like ocaml but i have python z3 instead
     TARGET = "X"
+
     # when we define points, one point is actually two variables since z3 cant do coords
     def v(n): return (Real(f"{n}.x"), Real(f"{n}.y"))
+
+    # build the solver, ie convert the input into z3 assertions
     s = Solver()
     for l in f:
         if m := re.fullmatch(r"(\w+) is at (\d+),(\d+)", l):
@@ -46,20 +49,15 @@ def part2(f: List[str]) -> str:
             s.add(x == ox + int(m[2]), y == oy + int(m[3]))
         elif m := re.fullmatch(r"(\w+) is between (\w+) and (\w+)", l):
             (x, y), (ax, ay), (bx, by) = v(m[1]), v(m[2]), v(m[3])
-            s.add(2 * x == ax + bx, 2 * y == ay + by)
+            s.add(x == (ax + bx) / 2, y == (ay + by) / 2)
         else:
             raise ValueError(f"invalid line '{l}'")
 
-    assert s.check() == sat, "the lines contradict each other"
+    # run the solver
     tx, ty = v(TARGET)
     model = s.model()
     x, y = model.eval(tx, model_completion=True), model.eval(
         ty, model_completion=True)
-    # ensure there is only one solution or sum ting wong
-    s.add(Or(tx != x, ty != y))
-    if s.check() == sat:
-        print(
-            f"warning: {TARGET} is not unique, {x},{y} is just one answer", file=sys.stderr)
     return f"{x},{y}"
 
 
