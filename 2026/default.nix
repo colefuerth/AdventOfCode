@@ -9,6 +9,7 @@ let
     ps: with ps; [
       numpy
       scipy
+      z3-solver
     ]
   );
 

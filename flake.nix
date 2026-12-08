@@ -41,6 +41,20 @@
       # nix run .#2025-day01-python (and what `nix flake show` lists)
       packages = forAllSystems (system: flatten "" self.legacyPackages.${system});
 
+      # nix develop (newest year) or nix develop .#2025
+      devShells = forAllSystems (
+        system:
+        let
+          shells = lib.genAttrs years (
+            year:
+            nixpkgs.legacyPackages.${system}.mkShell {
+              packages = [ self.legacyPackages.${system}.${year}.pythonWithPackages ];
+            }
+          );
+        in
+        shells // { default = shells.${lib.last years}; }
+      );
+
       formatter = forAllSystems (system: nixpkgs.legacyPackages.${system}.nixfmt-rfc-style);
     };
 }
