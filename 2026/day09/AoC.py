@@ -30,8 +30,8 @@ trace_times = {
 }
 
 # return the list of available spots (relative)
-def available_adj(pos: Tuple[int, int], board: List[List[str]]) -> List[int]:
-    ret: List[int] = []
+def available_adj(pos: Tuple[int, int], board: List[List[str]]) -> List[Tuple[int, int]]:
+    ret: List[Tuple[int, int]] = []
     for dx, dy in [(-1, 0), (1, 0), (0, -1), (0, 1)]:
         x, y = pos[0] + dx, pos[1] + dy
         if 0 <= x < len(board) and 0 <= y < len(board[0]) and board[x][y] in acceptable_adj[(dx, dy)]:
@@ -50,23 +50,22 @@ def part1(f: List[List[str]]) -> int:
         last_pass = lp
         for x, row in enumerate(f):
             for y in range(len(row)):
-                if f[x][y] == "." and len(adj := available_adj((x, y), f)) == 2:
-                    # if only two spots are available, we can deduce this spot
-                    # whichever non-"." item is valid for both adj positions we want to route to,
-                    # is what is supposed to be in the current position
-                    a, b = adj
-                    trace = ''.join(
-                        set(adj_to_cur[a]).intersection(adj_to_cur[b]))
-                    trace = trace.replace(".", "")
-                    assert len(trace) == 1
-                    f[x][y] = trace
+                if f[x][y] == ".":
+                    aa = available_adj((x, y), f)
+                    for adj in [aa, [a for a in aa if f[x + a[0]][y + a[1]] not in "."]]:
+                        if len(adj) == 2:
+                            # if only two spots are available, we can deduce this spot
+                            # whichever non-"." item is valid for both adj positions we want to route to,
+                            # is what is supposed to be in the current position
+                            a, b = adj
+                            trace = ''.join(
+                                set(adj_to_cur[a]).intersection(adj_to_cur[b]))
+                            trace = trace.replace(".", "")
+                            assert len(trace) == 1
+                            f[x][y] = trace
+                            break
         print('\n'.join(''.join(line) for line in f))
         print()
-    f = [
-        "F-7",
-        "|#|",
-        "L-J"
-    ]
     print_time = 0
     for x, y in product(range(len(f)), range(len(f[0]))):
         if f[x][y] not in ".#":
